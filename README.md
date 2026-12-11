@@ -18,6 +18,11 @@ Licenciatura en Ingeniería en Sistemas y Computación
 </div>
 
 ---
+# Enlaces
+
+- [Video explicativo](https://utpac-my.sharepoint.com/:f:/r/personal/leonel_mendoza_utp_ac_pa/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Fleonel%5Fmendoza%5Futp%5Fac%5Fpa%2FDocuments%2FGRABACION&share=cgo9Ujq1WYVnR6KJGfcROKsdEgUDUSp8tqBIXNwp6J6HlhbkIg)
+
+---
 
 ## Índice
 
@@ -416,6 +421,4 @@ Como mejoras futuras se consideran el control independiente de períodos contabl
 
 ---
 
-## Enlaces
 
-- [Video explicativo](https://utpac-my.sharepoint.com/:f:/r/personal/leonel_mendoza_utp_ac_pa/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Fleonel%5Fmendoza%5Futp%5Fac%5Fpa%2FDocuments%2FGRABACION&share=cgo9Ujq1WYVnR6KJGfcROKsdEgUDUSp8tqBIXNwp6J6HlhbkIg) 
