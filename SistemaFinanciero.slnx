@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/BaseDeDatos/">
+    <File Path="BaseDeDatos/script_sistema_financiero.sql" />
+  </Folder>
+  <Project Path="PresentacionWeb/PresentacionWeb.csproj" Id="7b3e5c1a-4d2f-4e8b-9a6c-1f0d2e3b4c5a" />
+  <Project Path="Negocio/Negocio.csproj" />
+  <Project Path="Datos/Datos.csproj" />
+  <Project Path="Entidades/Entidades.csproj" />
+</Solution>
