@@ -22,10 +22,8 @@ Licenciatura en Ingeniería en Sistemas y Computación
 ## Índice
 
 - [Descripción](#descripción)
-- [Características](#características)
 - [Arquitectura](#arquitectura)
-- [Tecnologías](#tecnologías)
-- [Requisitos](#requisitos)
+- [Tecnologías](#tecnologías) 
 - [Instalación](#instalación-y-ejecución)
 - [Base de datos](#base-de-datos)
 - [Seguridad](#seguridad)
@@ -41,17 +39,6 @@ Aplicación web financiera desarrollada como proyecto del examen semestral de **
 El sistema permite administrar usuarios y permisos, mantener el catálogo de cuentas contables, registrar transacciones en el **Diario General** y generar informes financieros con trazabilidad y autorización mediante firma digital.
 
 > El enfoque principal es aplicar la partida doble, la arquitectura por capas, el control de acceso, la auditoría y la integridad criptográfica en una solución integrada.
-
-## Características
-
-| Contabilidad | Administración | Seguridad y trazabilidad |
-|---|---|---|
-| Catálogo de cuentas contables | Usuarios, roles y módulos | Inicio de sesión por usuario o correo |
-| Registro de asientos en partida doble | Activación y desactivación de usuarios | Contraseñas protegidas con SHA-512 |
-| Validación Debe = Haber | Permisos por módulos | Auditoría independiente e inmutable |
-| Anulación conservando el historial | Consultas por filtros | Hash SHA-512 de informes |
-| Estado de Resultados | Mantenimiento de cuentas | Firma RSA-SHA256 con certificado digital |
-| Balance General | Relaciones de usuarios y roles | Verificación de integridad |
 
 ---
 
@@ -302,26 +289,6 @@ Las contraseñas iniciales de los usuarios de prueba son `123456`.
 
 ---
 
-## Requisitos funcionales
-
-| ID | Requisito |
-|---|---|
-| RF-01 | Autenticar usuarios mediante usuario y contraseña |
-| RF-02 | Administrar usuarios |
-| RF-03 | Registrar y consultar transacciones |
-| RF-04 | Anular transacciones |
-| RF-05 | Administrar el catálogo de cuentas |
-| RF-06 | Administrar roles y permisos |
-| RF-07 | Generar y autorizar informes |
-| RF-08 | Verificar la integridad de los informes |
-| RF-09 | Generar el Estado de Resultados |
-| RF-10 | Generar el Balance General |
-| RF-11 | Generar informes JSON firmados |
-| RF-12 | Registrar operaciones en auditoría |
-| RF-13 | Validar los detalles y totales de los asientos |
-
----
-
 ## Seguridad
 
 - Contraseñas protegidas mediante SHA-512.
@@ -419,5 +386,4 @@ Como mejoras futuras se consideran el control independiente de períodos contabl
 
 ## Enlaces
 
-- [Repositorio en GitHub](https://github.com/LeonelMendoza2309/Examen-Semestral-Sistema-Financiero-Transacciones-y-Diario-General-)
 - [Video explicativo](https://utpac-my.sharepoint.com/my?id=%2Fpersonal%2Cleonel%5Fmendoza%5Futp%5Fac%5Fpa%2FDocuments%2FGRABACION&viewid=ecff2e0c%2Dc128%2D400c%2D8f26%2De2a0ab322dec)
