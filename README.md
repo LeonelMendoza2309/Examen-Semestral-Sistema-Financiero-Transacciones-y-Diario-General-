@@ -362,6 +362,35 @@ La documentación incluye:
 
 ## Imagenes
 
+loguin
+<img width="1867" height="829" alt="image" src="https://github.com/user-attachments/assets/63607441-d5e7-4a20-a10b-3d79fce23597" />
+
+Menu principal
+<img width="1897" height="829" alt="image" src="https://github.com/user-attachments/assets/6039c674-c605-4fd1-a271-4f513431d2be" />
+
+Usuarios
+<img width="1854" height="801" alt="image" src="https://github.com/user-attachments/assets/a1c9eaac-6166-4e8b-8f44-15af4a3ed1c8" />
+
+Roles
+<img width="1861" height="695" alt="image" src="https://github.com/user-attachments/assets/3c8e53df-e5b1-4b7f-a168-b7db75a7fa67" />
+
+catalogo de cuentas
+<img width="1887" height="488" alt="image" src="https://github.com/user-attachments/assets/056df87e-364b-4698-a72f-99b6bc365e9f" />
+<img width="1840" height="784" alt="image" src="https://github.com/user-attachments/assets/dafe417c-ecf8-41c4-9b4d-3f7023389294" />
+
+Diario
+<img width="1871" height="776" alt="image" src="https://github.com/user-attachments/assets/cac90d35-d34a-4420-bc8b-83471c59d5f1" />
+<img width="1871" height="762" alt="image" src="https://github.com/user-attachments/assets/08834699-a3f1-47d1-861a-ba3d8fb59c3a" />
+
+Informe
+<img width="1870" height="712" alt="image" src="https://github.com/user-attachments/assets/292b72e4-549f-4352-85d6-e19d3744f442" />
+
+autorizacion
+<img width="1884" height="630" alt="image" src="https://github.com/user-attachments/assets/b40bdb58-713a-460b-b380-97782114d589" />
+
+auditoria
+<img width="1875" height="745" alt="image" src="https://github.com/user-attachments/assets/a7e024b7-a8ae-4c3c-9105-2b7cce51ea1c" />
+
 
 ## Conclusiones
 
