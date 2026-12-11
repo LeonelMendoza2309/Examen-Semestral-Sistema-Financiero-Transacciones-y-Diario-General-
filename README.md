@@ -360,6 +360,9 @@ La documentación incluye:
 - Informes financieros generados con hash y firma digital.
 - Base de datos preparada para datos de prueba y recuperación controlada.
 
+## Imagenes
+
+
 ## Conclusiones
 
 El proyecto permitió aplicar los conceptos principales del semestre en un sistema funcional: validaciones, arquitectura por capas, acceso parametrizado a bases de datos, control de sesiones, permisos por módulos, auditoría y criptografía.
