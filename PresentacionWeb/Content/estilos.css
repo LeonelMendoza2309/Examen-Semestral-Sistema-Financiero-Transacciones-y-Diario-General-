@@ -1,0 +1,60 @@
+﻿/* ===== Estilos propios del Sistema Financiero (encima de Bootstrap) ===== */
+:root {
+    --sf-azul: #0f2a43;
+    --sf-azul-claro: #1c4468;
+    --sf-verde: #17a398;
+    --sf-fondo: #f2f5f9;
+}
+
+body {
+    background: var(--sf-fondo);
+    color: #1f2d3d;
+}
+
+/* ----- barra de navegacion ----- */
+.app-navbar {
+    background: linear-gradient(90deg, var(--sf-azul), var(--sf-azul-claro));
+    box-shadow: 0 2px 8px rgba(15, 42, 67, .25);
+}
+.app-navbar .navbar-brand { font-weight: 700; letter-spacing: .3px; }
+.app-navbar .nav-link { color: rgba(255, 255, 255, .8); }
+.app-navbar .nav-link:hover { color: #fff; }
+.app-navbar .nav-link.disabled { color: rgba(255, 255, 255, .35); }
+.app-navbar .usuario-actual { color: #fff; line-height: 1.15; text-align: right; }
+.app-navbar .usuario-actual small { color: rgba(255, 255, 255, .65); }
+
+/* ----- tarjetas ----- */
+.card { border: 0; box-shadow: 0 1px 4px rgba(15, 42, 67, .12); border-radius: .75rem; }
+.card-header { background: #fff; font-weight: 600; border-bottom: 1px solid #e4e9f0; border-radius: .75rem .75rem 0 0 !important; }
+
+/* ----- botones de color propio ----- */
+.btn-sf { background: var(--sf-verde); border-color: var(--sf-verde); color: #fff; }
+.btn-sf:hover { background: #128a80; border-color: #128a80; color: #fff; }
+
+/* ----- tabla ----- */
+.tabla-datos th { background: var(--sf-azul); color: #fff; font-weight: 500; white-space: nowrap; }
+.tabla-datos td { vertical-align: middle; }
+
+/* ----- tarjetas de modulos en Inicio ----- */
+.modulo { height: 100%; transition: transform .15s ease, box-shadow .15s ease; }
+.modulo.activo:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(15, 42, 67, .18); }
+.modulo.pendiente { opacity: .55; }
+.modulo a.stretched-link { text-decoration: none; }
+
+/* ----- login ----- */
+.login-body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--sf-azul), var(--sf-azul-claro) 60%, var(--sf-verde));
+}
+.login-card { width: 100%; max-width: 400px; border-radius: 1rem; }
+.login-card .logo {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--sf-azul); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; font-weight: 700; margin: 0 auto .75rem;
+}
+
+footer.pie { color: #7a8794; font-size: .85rem; }

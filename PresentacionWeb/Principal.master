@@ -1,0 +1,66 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Principal.master.cs" Inherits="PresentacionWeb.Principal" %>
+
+<!DOCTYPE html>
+<html lang="es">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sistema Financiero</title>
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/Content/estilos.css" rel="stylesheet" />
+    <asp:ContentPlaceHolder ID="cphHead" runat="server"></asp:ContentPlaceHolder>
+</head>
+<body>
+    <form id="form1" runat="server">
+
+        <%-- barra de navegacion (se repite en todas las paginas porque esta en la master) --%>
+        <nav class="navbar navbar-expand-lg navbar-dark app-navbar">
+            <div class="container-fluid px-lg-4">
+                <asp:HyperLink runat="server" NavigateUrl="~/Pages/Inicio.aspx" CssClass="navbar-brand">Sistema Financiero</asp:HyperLink>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+                        aria-controls="menuPrincipal" aria-expanded="false" aria-label="Mostrar menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="menuPrincipal">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <%-- solo salen los modulos que el rol del usuario tiene asignados --%>
+                        <asp:Repeater ID="rptMenu" runat="server">
+                            <ItemTemplate>
+                                <li class="nav-item">
+                                    <asp:PlaceHolder runat="server" Visible='<%# (bool)Eval("Disponible") %>'>
+                                        <a class="nav-link" href='<%# ResolveUrl((string)Eval("Url")) %>'><%# Eval("Nombre") %></a>
+                                    </asp:PlaceHolder>
+                                    <asp:PlaceHolder runat="server" Visible='<%# !(bool)Eval("Disponible") %>'>
+                                        <span class="nav-link disabled" title="Próximamente"><%# Eval("Nombre") %></span>
+                                    </asp:PlaceHolder>
+                                </li>
+                            </ItemTemplate>
+                        </asp:Repeater>
+                    </ul>
+
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="usuario-actual">
+                            <asp:Label ID="lblUsuario" runat="server"></asp:Label><br />
+                            <small><asp:Label ID="lblRol" runat="server"></asp:Label></small>
+                        </div>
+                        <asp:LinkButton ID="btnCerrarSesion" runat="server" CssClass="btn btn-outline-light btn-sm"
+                                        CausesValidation="false" OnClick="btnCerrarSesion_Click">Cerrar sesión</asp:LinkButton>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <%-- aqui se dibuja el contenido de cada pagina --%>
+        <main class="container-fluid px-lg-4 py-4">
+            <asp:ContentPlaceHolder ID="cphContenido" runat="server"></asp:ContentPlaceHolder>
+        </main>
+
+        <footer class="pie text-center pb-4">Sistema Financiero · UTP · Herramientas de la Programación Aplicada III</footer>
+
+    </form>
+
+    <script src="<%= ResolveUrl("~/Scripts/bootstrap.bundle.min.js") %>"></script>
+</body>
+</html>
