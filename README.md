@@ -26,6 +26,7 @@ Licenciatura en Ingeniería en Sistemas y Computación
 
 ## Índice
 
+- [Enlaces](#enlaces)
 - [Descripción](#descripción)
 - [Arquitectura](#arquitectura)
 - [Tecnologías](#tecnologías) 
@@ -33,7 +34,7 @@ Licenciatura en Ingeniería en Sistemas y Computación
 - [Base de datos](#base-de-datos)
 - [Seguridad](#seguridad)
 - [Equipo](#equipo)
-- [Enlaces](#enlaces)
+
 
 ---
 
