@@ -26,15 +26,23 @@ Licenciatura en Ingeniería en Sistemas y Computación
 
 ## Índice
 
-- [Enlaces](#enlaces)
 - [Descripción](#descripción)
+- [Alcance](#alcance)
 - [Arquitectura](#arquitectura)
-- [Tecnologías](#tecnologías) 
-- [Instalación](#instalación-y-ejecución)
+- [Tecnologías](#tecnologías)
+- [Requisitos](#requisitos)
+- [Instalación y ejecución](#instalación-y-ejecución)
 - [Base de datos](#base-de-datos)
+- [Certificado digital (.pfx)](#certificado-digital-pfx)
+- [Informes, firma y PDF](#informes-firma-y-pdf)
+- [Funcionalidades](#funcionalidades)
 - [Seguridad](#seguridad)
+- [Uso del sistema](#uso-del-sistema)
+- [Pruebas realizadas](#pruebas-realizadas)
+- [Documentación UML](#documentación-uml)
+- [Imágenes](#imagenes)
+- [Conclusiones](#conclusiones)
 - [Equipo](#equipo)
-
 
 ---
 
@@ -42,9 +50,11 @@ Licenciatura en Ingeniería en Sistemas y Computación
 
 Aplicación web financiera desarrollada como proyecto del examen semestral de **Herramientas de Programación Aplicadas III**.
 
-El sistema permite administrar usuarios y permisos, mantener el catálogo de cuentas contables, registrar transacciones en el **Diario General** y generar informes financieros con trazabilidad y autorización mediante firma digital.
+El sistema permite administrar usuarios y permisos, mantener el catálogo de cuentas contables, registrar transacciones en el **Diario General** y generar informes financieros con trazabilidad. Los informes los autoriza y firma digitalmente el Gerente Financiero, y se pueden descargar en **PDF firmado** y verificar después.
 
 > El enfoque principal es aplicar la partida doble, la arquitectura por capas, el control de acceso, la auditoría y la integridad criptográfica en una solución integrada.
+
+**Tipo de arquitectura:** aplicación web cliente-servidor con arquitectura en capas (Presentación, Negocio y Datos), una capa transversal de Entidades y una base de datos MySQL.
 
 ---
 
@@ -63,6 +73,8 @@ El sistema permite administrar usuarios y permisos, mantener el catálogo de cue
 - Generación de informes financieros.
 - Autorización de informes con certificado digital.
 - Verificación de integridad de los informes.
+- Descarga del informe en PDF con firma digital incorporada.
+- Verificación de un PDF para comprobar que no fue modificado.
 
 </details>
 
@@ -81,7 +93,7 @@ El sistema permite administrar usuarios y permisos, mantener el catálogo de cue
 
 ## Arquitectura
 
-El proyecto utiliza una arquitectura por capas separadas por responsabilidades.
+El proyecto utiliza una arquitectura por capas separadas por responsabilidades. La capa de Presentación **nunca** accede directamente a la base de datos: todo pasa por Negocio.
 
 ```mermaid
 flowchart TD
@@ -92,16 +104,19 @@ flowchart TD
 
     N --> E[Entidades]
     N --> C[Servicios criptográficos]
-    C --> H[SHA-512]
-    C --> R[RSA-SHA256]
+    C --> H[SHA-512 del informe]
+    C --> R[Firma RSA con el .pfx]
+    C --> PDF[PDF firmado con iTextSharp]
 ```
 
 ### Organización lógica
 
 ```text
-Presentación
-  ├── ASP.NET Web Forms
-  └── Controles visuales
+PresentacionWeb
+  ├── Pages/ (Login, Inicio, Usuarios, Roles, CatalogoCuentas,
+  │           DiarioGeneral, Informes, Autorizacion, Auditoria)
+  ├── PaginaBase.cs (revisa sesión y permiso de cada página)
+  └── Web.config / ConnectionStrings.config / Secretos.config
 
 Entidades
   ├── E_Usuario / E_Rol
@@ -111,19 +126,20 @@ Entidades
   └── E_Auditoria
 
 Negocio
-  ├── Clases N_* y validadores
-  ├── Sesion y ManejadorErrores
-  ├── ServicioHash
-  └── ServicioFirmaDigital
+  ├── Clases N_* (reglas y validaciones de cada módulo)
+  ├── N_Informe (generar, autorizar, verificar, descargar PDF)
+  ├── N_FirmaInformeHelper (abre el .pfx, firma y comprueba)
+  ├── N_PdfInformeHelper (crea, firma y verifica el PDF)
+  ├── Servicios/ServicioHash + Contratos/IServicioCriptografico
+  └── Utilidades/ (Seguridad, Sesion, Validador, ManejadorErrores, CatalogoModulos)
 
 Datos
   ├── Conexion
-  └── Clases D_* 
+  └── Clases D_*
 
-Configuración
-  ├── Web.config
-  ├── ConnectionStrings.config
-  └── App_Data/Certificates/
+BaseDeDatos
+  ├── script_sistema_financiero.sql
+  └── actualizar_permisos.sql
 ```
 
 ---
@@ -135,13 +151,18 @@ Configuración
 | Lenguaje | C# |
 | Plataforma web | ASP.NET Web Forms |
 | Framework | .NET Framework 4.7.2 |
-| Interfaz | Web Forms y controles visuales |
+| Interfaz | Web Forms, Bootstrap |
 | Base de datos | MySQL 8 o compatible |
-| Conectividad | `MySqlConnection` |
+| Conectividad | `MySql.Data` 8.0.33 (`MySqlConnection`) |
+| PDF y firma de PDF | `iTextSharp` 5.5.13.3 |
 | Servidor | IIS Express o IIS |
 | IDE | Visual Studio 2022 o superior |
-| Criptografía | SHA-512 y RSA-SHA256 |
+| Criptografía | PBKDF2-SHA256, SHA-512, RSA-SHA256 y RSA-SHA512 (firma del PDF) |
 | Control de versiones | Git y GitHub |
+
+> **Licencia de iTextSharp:** se distribuye bajo AGPL o licencia comercial. Se usa aquí con fines académicos; si el sistema se publica o distribuye hay que respetar esas condiciones.
+
+> **Versiones de los paquetes:** el proyecto se probó con `MySql.Data` 8.0.33 e `iTextSharp` 5.5.13.3. No los actualices desde NuGet: versiones más nuevas pueden dejar de funcionar.
 
 ---
 
@@ -161,11 +182,12 @@ Configuración
 | Software | Versión |
 |---|---|
 | Sistema operativo | Windows 10 u 11 |
-| Entorno de desarrollo | Visual Studio 2022 o superior |
+| Entorno de desarrollo | Visual Studio 2022 o superior con la carga de trabajo **Desarrollo de ASP.NET y web** |
 | Framework | .NET Framework 4.7.2 |
 | Tipo de aplicación | ASP.NET Web Forms |
 | Servidor web | IIS Express o IIS |
 | Base de datos | MySQL 8 o compatible |
+| Internet | Necesario la primera vez, para restaurar los paquetes NuGet |
 
 ---
 
@@ -178,15 +200,7 @@ git clone https://github.com/LeonelMendoza2309/Examen-Semestral-Sistema-Financie
 cd Examen-Semestral-Sistema-Financiero-Transacciones-y-Diario-General-
 ```
 
-### 2. Preparar Visual Studio
-
-1. Instalar MySQL Server o usar una instancia compatible.
-2. Abrir `SistemaFinanciero.slnx` con Visual Studio 2022.
-3. Restaurar o verificar las dependencias de la solución.
-4. Compilar el proyecto.
-5. Ejecutar mediante IIS Express.
-
-### 3. Crear la base de datos
+### 2. Crear la base de datos
 
 Crear la base de datos `sistema_financiero` y ejecutar:
 
@@ -194,27 +208,35 @@ Crear la base de datos `sistema_financiero` y ejecutar:
 BaseDeDatos/script_sistema_financiero.sql
 ```
 
-El script crea las tablas, relaciones, procedimientos almacenados, datos iniciales y registros de prueba.
+Si se entrega también un respaldo con datos (`respaldo_con_datos.sql`), se ejecuta **solo uno de los dos**, nunca ambos.
 
-### 4. Configurar la conexión
+El script crea las tablas, relaciones, procedimientos almacenados, triggers, datos iniciales y registros de prueba.
 
-Modificar `PresentacionWeb/ConnectionStrings.config`:
+### 3. Configurar la conexión
+
+Copiar `PresentacionWeb/ConnectionStrings.example.config` como `PresentacionWeb/ConnectionStrings.config` y editarlo:
 
 ```xml
 <connectionStrings>
   <add name="SistemaFinanciero"
-       connectionString="server=localhost;database=sistema_financiero;user id=USUARIO;password=CONTRASEÑA;"
+       connectionString="server=localhost;database=sistema_financiero;user id=USUARIO;password=CONTRASEÑA;SslMode=Disabled;"
        providerName="MySql.Data.MySqlClient" />
 </connectionStrings>
 ```
 
-> **Importante:** no publicar contraseñas reales ni certificados privados en el repositorio.
+### 4. Crear y configurar el certificado digital
 
-### 5. Configurar el certificado digital
+Sigue la sección [Certificado digital (.pfx)](#certificado-digital-pfx). En resumen:
 
-1. Colocar el certificado `.pfx` en `PresentacionWeb/App_Data/Certificates/`.
-2. Registrar la ruta y contraseña del certificado en `PresentacionWeb/Web.config`.
-3. Utilizar únicamente certificados autorizados para el entorno.
+1. Crear el `.pfx` en `C:\Seguridad\firma_financiera.pfx`.
+2. Copiar `PresentacionWeb/Secretos.example.config` como `PresentacionWeb/Secretos.config` y escribir ahí la contraseña del certificado.
+
+### 5. Abrir y ejecutar
+
+1. Abrir `SistemaFinanciero.slnx` con Visual Studio.
+2. Clic derecho en la solución, **Restaurar paquetes NuGet**.
+3. Dejar `PresentacionWeb` como proyecto de inicio.
+4. **Recompilar solución** y ejecutar con IIS Express.
 
 ---
 
@@ -232,14 +254,14 @@ La base de datos utiliza tablas InnoDB, claves primarias y foráneas, y codifica
 | `cuentas` | Catálogo de cuentas contables |
 | `transacciones` | Cabeceras del Diario General |
 | `detalle_transaccion` | Líneas contables en Debe y Haber |
-| `informes` | Informes, hash y firma digital |
+| `informes` | Informes, hash, firma digital y huella del certificado |
 | `audit_logs` | Trazabilidad de las operaciones |
 
 ### Usuarios de prueba
 
-Las contraseñas iniciales de los usuarios de prueba son `123456`.
+Las contraseñas iniciales de los usuarios de prueba son `123456`. Las contraseñas nuevas deben tener **mínimo 8 caracteres**.
 
-| Usuario | Rol |
+| Usuario (correo) | Rol |
 |---|---|
 | `admin@sistemafinanciero.com` | Administrador |
 | `contador@sistemafinanciero.com` | Contador |
@@ -247,12 +269,137 @@ Las contraseñas iniciales de los usuarios de prueba son `123456`.
 
 ---
 
+## Certificado digital (.pfx)
+
+### ¿Qué es y para qué sirve?
+
+El archivo **`.pfx`** es un certificado digital. Guarda un par de claves **RSA** relacionadas matemáticamente, protegido con una contraseña:
+
+| Clave | Característica | Uso |
+|---|---|---|
+| **Privada** | Secreta, nunca se comparte | **Firmar** el informe |
+| **Pública** | Se puede compartir | **Comprobar** que la firma es auténtica |
+
+Una firma digital permite demostrar dos cosas: que el contenido **no cambió** (integridad) y que lo firmó **quien tiene la clave privada** (autenticidad).
+
+> Firmar **no es cifrar**. El contenido del informe se puede leer; la firma solo permite detectar si fue alterado.
+
+```mermaid
+flowchart LR
+    subgraph Firmar
+      A[Informe] --> B[Hash SHA-512]
+      B --> C[Clave PRIVADA]
+      C --> D[Firma]
+    end
+    subgraph Comprobar
+      E[Informe guardado] --> F[Hash SHA-512 nuevo]
+      D --> G[Clave PÚBLICA]
+      F --> H{¿Coinciden?}
+      G --> H
+      H -->|Sí| I[ÍNTEGRO]
+      H -->|No| J[ALTERADO]
+    end
+```
+
+### Cómo crear el certificado
+
+Abrir **PowerShell** y ejecutar:
+
+```powershell
+New-Item -ItemType Directory -Force C:\Seguridad
+
+$clave = Read-Host "Contraseña del certificado" -AsSecureString
+$cert = New-SelfSignedCertificate -Subject "CN=Gerente Financiero" `
+        -CertStoreLocation Cert:\CurrentUser\My `
+        -KeyAlgorithm RSA -KeyLength 2048 `
+        -KeyExportPolicy Exportable -NotAfter (Get-Date).AddYears(2)
+Export-PfxCertificate -Cert $cert -FilePath C:\Seguridad\firma_financiera.pfx -Password $clave
+```
+
+Esto genera un certificado **autofirmado** de 2 años en `C:\Seguridad\firma_financiera.pfx`.
+
+### Cómo se configura en el sistema
+
+| Dato | Dónde va | ¿Se sube a GitHub? |
+|---|---|---|
+| Ruta del `.pfx` | `PresentacionWeb/Web.config` (`CertificadoFirmaRuta`) | Sí, no es secreta |
+| Contraseña del `.pfx` | `PresentacionWeb/Secretos.config` (`CertificadoFirmaClave`) | **No** |
+| El archivo `.pfx` | `C:\Seguridad\` (fuera del proyecto) | **No** |
+
+`Secretos.config` se crea a partir de `Secretos.example.config`:
+
+```xml
+<appSettings>
+  <add key="CertificadoFirmaClave" value="LA_CONTRASEÑA_DE_TU_PFX"/>
+</appSettings>
+```
+
+### Dónde se usa en el código
+
+| Paso | Archivo | Método |
+|---|---|---|
+| Abrir el `.pfx` | `Negocio/N_FirmaInformeHelper.cs` | `ObtenerCertificado()` |
+| Firmar el hash del informe | `Negocio/N_FirmaInformeHelper.cs` | `FirmarHashHex()` |
+| Comprobar la firma | `Negocio/N_FirmaInformeHelper.cs` | `VerificarFirma()` |
+| Firmar el PDF | `Negocio/N_PdfInformeHelper.cs` | `GenerarFirmado()` |
+| Verificar un PDF | `Negocio/N_PdfInformeHelper.cs` | `Verificar()` |
+
+### Problemas con el certificado
+
+| Problema | Causa probable |
+|---|---|
+| "No se pudo firmar el informe" | Falta `Secretos.config` o la contraseña no es la del `.pfx` |
+| Los informes salen `ALTERADO` | Se cambió el `.pfx`: los informes firmados con el anterior ya no se pueden comprobar |
+| Adobe dice que la identidad del firmante es desconocida | Es normal: el certificado es autofirmado y Adobe no conoce a quien lo emitió |
+| Se perdió el `.pfx` | No se pueden comprobar los informes firmados con él. Guardar una copia segura |
+
+> El `.pfx` contiene la **clave privada**. Quien lo tenga junto con su contraseña puede firmar como el sistema.
+
+---
+
+## Informes, firma y PDF
+
+```mermaid
+flowchart LR
+    A[Contador genera el informe] --> B[JSON + SHA-512 · Pendiente]
+    B --> C[Gerente autoriza]
+    C --> D[Se firma el hash con el .pfx · Autorizado]
+    D --> E[Descargar PDF firmado]
+    E --> F[Verificar PDF]
+```
+
+1. **Generar:** el Contador elige el tipo (Diario General, Estado de Resultados o Balance General) y el período. El resultado se guarda como JSON con su **SHA-512** y estado `Pendiente`.
+2. **Autorizar:** solo el Gerente Financiero puede autorizar, y **no** un informe que él mismo generó. Se recalcula el hash, se firma con la clave privada y el informe pasa a `Autorizado`.
+3. **Descargar PDF firmado:** solo para informes autorizados que pasan la verificación. El PDF lleva la firma digital incorporada (iTextSharp) y queda marcado como "no se permiten cambios".
+4. **Verificar PDF:** se sube un PDF y el sistema revisa tres cosas.
+
+| Comprobación del PDF | Qué detecta |
+|---|---|
+| La firma cubre todo el documento | Contenido agregado después de firmar |
+| La firma coincide con el contenido | Bytes modificados o archivo dañado |
+| El certificado es el del sistema | Un PDF cambiado y firmado de nuevo con otro certificado |
+
+### Algoritmos usados
+
+| Algoritmo | Dónde | Para qué |
+|---|---|---|
+| SHA-512 | Contenido JSON del informe | Detectar cambios |
+| RSA con SHA-256 | Firma del hash del informe | Autenticidad |
+| SHA-256 | Huella del certificado | Saber con cuál certificado se firmó |
+| RSA con SHA-512 | Firma dentro del PDF | Detectar cambios en el archivo |
+| PBKDF2 con SHA-256 | Contraseñas | Almacenarlas sin guardar el texto |
+
+---
+
 ## Funcionalidades
 
 ### Usuarios y acceso
 
-- Inicio de sesión con usuario o correo electrónico.
-- Contraseñas procesadas mediante SHA-512.
+- Inicio de sesión con el **correo electrónico**.
+- El correo es obligatorio y debe terminar en `@sistemafinanciero.com`.
+- Contraseñas procesadas con **PBKDF2-SHA256**, sal aleatoria de 16 bytes y 200 000 repeticiones.
+- Las contraseñas nuevas requieren mínimo 8 caracteres.
+- Bloqueo del correo por 5 minutos tras 5 intentos fallidos.
 - Sesiones con los roles y módulos permitidos.
 - Registro, consulta, actualización, activación y desactivación de usuarios.
 - Gestión de roles, permisos y control de acceso.
@@ -262,6 +409,7 @@ Las contraseñas iniciales de los usuarios de prueba son `123456`.
 - Registro de código, nombre, clase y naturaleza.
 - Validación de códigos duplicados.
 - Consulta y actualización de cuentas.
+- Se muestra el nombre de quien registró cada cuenta.
 - Activación y desactivación en lugar de eliminación cuando existen movimientos.
 
 ### Diario General
@@ -277,14 +425,14 @@ Las contraseñas iniciales de los usuarios de prueba son `123456`.
 
 ### Informes financieros
 
-- Generación del Estado de Resultados.
-- Generación del Balance General.
-- Consulta del Diario General.
+- Generación del Estado de Resultados, el Balance General y el Diario General.
 - Cálculo de hash SHA-512.
 - Estado inicial `Pendiente`.
 - Firma digital mediante certificado `.pfx`, RSA y SHA-256.
 - Estado `Autorizado` después de la firma.
 - Verificación de integridad antes y después de la autorización.
+- Si la firma no se puede comprobar, el informe **no** se marca como íntegro.
+- Descarga del informe en PDF firmado y verificación de PDF.
 
 ### Auditoría
 
@@ -297,16 +445,28 @@ Las contraseñas iniciales de los usuarios de prueba son `123456`.
 
 ## Seguridad
 
-- Contraseñas protegidas mediante SHA-512.
-- Consultas parametrizadas para reducir riesgos de inyección SQL.
+- Contraseñas con PBKDF2-SHA256, sal y repeticiones. Los usuarios de prueba traen SHA-512 simple y se convierten en su primer inicio de sesión.
+- Mensaje de error igual si el correo no existe o la clave es incorrecta.
+- Consultas parametrizadas y procedimientos almacenados para reducir riesgos de inyección SQL.
 - Salida codificada para reducir riesgos de XSS.
-- Control de acceso por usuario, rol y módulo.
+- Control de acceso por usuario, rol y módulo, revisado en la capa de Negocio.
+- Separación de funciones: quien genera un informe no lo autoriza.
+- Cookies HttpOnly y SameSite, ViewState cifrado y ligado a la sesión, páginas internas sin caché, `X-Frame-Options: DENY`.
 - Validación centralizada de entradas.
-- Registro controlado de excepciones.
-- Firma criptográfica RSA-SHA256 de los informes.
-- Protección de registros históricos y de auditoría.
+- Registro controlado de excepciones, sin mostrar detalles internos al usuario.
+- Firma RSA de los informes y firma incorporada en el PDF.
+- Protección de registros históricos y de auditoría mediante triggers.
+- Secretos fuera del repositorio (`Secretos.config`, `ConnectionStrings.config` y `.pfx` en el `.gitignore`).
 
-## Rendimiento
+### Limitaciones conocidas
+
+- Se firma con **un solo certificado del sistema**, no con uno personal de cada gerente.
+- El certificado es autofirmado, no emitido por una entidad certificadora.
+- Un informe `Pendiente` solo está protegido por el hash; la firma llega al autorizar.
+- La firma cubre el contenido del informe, no los datos de quién y cuándo lo autorizó.
+- Para publicar el sistema: usar HTTPS, poner `debug="false"` en `Web.config` y conectarse con un usuario de MySQL con pocos privilegios.
+
+## Rendimiento (objetivos de diseño)
 
 - Consultas menores a 3 segundos con hasta 10 000 transacciones.
 - Generación de un informe firmado en menos de 10 segundos.
@@ -317,26 +477,49 @@ Las contraseñas iniciales de los usuarios de prueba son `123456`.
 
 ## Uso del sistema
 
-1. Iniciar sesión con un usuario registrado.
+1. Iniciar sesión con el correo de un usuario registrado.
 2. Utilizar únicamente los módulos asignados al rol.
 3. Mantener actualizado el catálogo de cuentas.
 4. Registrar asientos con el Debe y el Haber equilibrados.
 5. Consultar o anular transacciones cuando sea necesario.
 6. Generar el Estado de Resultados o el Balance General para un período válido.
-7. Permitir que el Gerente Financiero revise y firme el informe.
-8. Verificar el informe antes de utilizarlo.
+7. Permitir que el Gerente Financiero revise, autorice y firme el informe.
+8. Descargar el **PDF firmado** desde Informes.
+9. Verificar el informe o el PDF antes de utilizarlo.
 
 ### Problemas frecuentes
 
 | Problema | Solución |
 |---|---|
-| No se puede conectar a MySQL | Verificar el servidor, la base de datos y las credenciales |
-| Usuario o contraseña incorrectos | Confirmar que el usuario existe y está activo |
+| No se puede conectar a MySQL | Verificar el servidor, la base de datos y las credenciales de `ConnectionStrings.config` |
+| "Ocurrió un error inesperado" al iniciar sesión | Revisar `PresentacionWeb/App_Data/Logs/errores.log` |
+| Usuario o contraseña incorrectos | Confirmar que se usa el **correo** y que el usuario está activo. Tras 5 fallos se bloquea 5 minutos |
 | El asiento no cuadra | Igualar la suma del Debe con la suma del Haber |
 | Cuenta duplicada | Cambiar el código o consultar la cuenta existente |
 | La transacción ya está anulada | Verificar su estado antes de realizar otra anulación |
-| El certificado no carga | Confirmar la ruta, contraseña y validez del archivo `.pfx` |
-| El informe muestra `MODIFICADO` | Reemplazarlo por una versión íntegra y volver a verificar |
+| El certificado no carga | Confirmar la ruta, la contraseña en `Secretos.config` y la validez del `.pfx` |
+| El informe muestra `ALTERADO` | El contenido cambió o la firma no se pudo comprobar. Revisar el certificado y generar uno nuevo |
+| No se puede descargar el PDF | El informe debe estar `Autorizado` e íntegro |
+| Visual Studio dice "no se encontró" en los proyectos | Extraer el zip completo antes de abrir la solución |
+| Visual Studio bloquea el proyecto descargado | Clic derecho en el zip, Propiedades, **Desbloquear** |
+
+---
+
+## Pruebas realizadas
+
+| Prueba | Resultado esperado |
+|---|---|
+| Asiento con Debe distinto de Haber | Se rechaza |
+| Asiento con una sola línea | Se rechaza |
+| Línea con Debe y Haber a la vez | Se rechaza |
+| 5 contraseñas incorrectas seguidas | El correo se bloquea 5 minutos |
+| Usuario con correo de otro dominio | Se rechaza |
+| El Contador intenta autorizar un informe | Se rechaza |
+| El Gerente intenta autorizar un informe que él generó | Se rechaza |
+| Descargar PDF de un informe `Pendiente` | Se rechaza |
+| Verificar el PDF descargado | `PDF VÁLIDO` |
+| Cambiar un byte del PDF y verificarlo | `NO VÁLIDO` |
+| Cambiar de certificado y verificar | `NO VÁLIDO` |
 
 ---
 
@@ -364,6 +547,7 @@ La documentación incluye:
 - Integridad y trazabilidad de las operaciones contables.
 - Auditoría independiente e inmutable.
 - Informes financieros generados con hash y firma digital.
+- Descarga de informes en PDF con firma incorporada y verificación de PDF.
 - Base de datos preparada para datos de prueba y recuperación controlada.
 
 ## Imagenes
@@ -397,12 +581,14 @@ autorizacion
 auditoria
 <img width="1875" height="745" alt="image" src="https://github.com/user-attachments/assets/a7e024b7-a8ae-4c3c-9105-2b7cce51ea1c" />
 
+*(Pendiente: agregar capturas del PDF firmado, de "Verificar PDF" con resultado válido y no válido, y del panel de firmas de Adobe.)*
+
 
 ## Conclusiones
 
 El proyecto permitió aplicar los conceptos principales del semestre en un sistema funcional: validaciones, arquitectura por capas, acceso parametrizado a bases de datos, control de sesiones, permisos por módulos, auditoría y criptografía.
 
-Como mejoras futuras se consideran el control independiente de períodos contables, estados específicos para informes alterados, una validación más estricta del rol autorizador y la desactivación explícita de cuentas contables cuando no tengan movimientos.
+Como mejoras futuras se consideran el control independiente de períodos contables, un certificado propio para cada gerente, la firma de los datos de autorización junto con el informe, estados específicos para informes alterados y la desactivación explícita de cuentas contables cuando no tengan movimientos.
 
 ---
 
@@ -421,5 +607,3 @@ Como mejoras futuras se consideran el control independiente de períodos contabl
 **Semestre:** Segundo semestre
 
 ---
-
-
